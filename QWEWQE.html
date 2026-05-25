@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animation Pipeline Schedule — June 16 Delivery</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #F5F5F0;
+    color: #2C2C2A;
+    line-height: 1.5;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #2C3E50;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: #5F5E5A;
+    font-size: 13px;
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2C3E50;
+    margin: 32px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #ECF0F1;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .metric {
+    background: #F8F9FA;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .metric.highlight { background: #EAF3DE; }
+  .metric-val { font-size: 22px; font-weight: 600; color: #2C3E50; margin: 4px 0; }
+  .metric.highlight .metric-val { color: #3B6D11; font-size: 15px; line-height: 1.4; }
+  .metric-lbl { font-size: 11px; color: #5F5E5A; text-transform: uppercase; letter-spacing: 0.5px; }
+  .alert {
+    background: #EAF3DE;
+    border-left: 4px solid #639922;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #173404;
+  }
+  .alert strong { color: #173404; font-weight: 600; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    background: #2C3E50;
+    color: #FFFFFF;
+    font-weight: 500;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #ECF0F1;
+    vertical-align: middle;
+  }
+  tr:hover td { background: #FAFAFA; }
+  .day-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #ECF0F1;
+    color: #2C3E50;
+  }
+  .char-name { font-weight: 600; color: #2C3E50; }
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .b-progress { background: #FAEEDA; color: #854F0B; }
+  .b-rework { background: #FCEBEB; color: #A32D2D; }
+  .b-new { background: #E6F1FB; color: #185FA5; }
+  .b-final { background: #EAF3DE; color: #3B6D11; font-weight: 600; }
+  .row-progress td { background: #FFFBF0; }
+  .row-rework td { background: #FFF5F5; }
+  .row-double td { background: #F0F7FF; }
+  .row-deadline td { background: #EAF3DE; }
+  .row-sunday td { background: #F1EFE8; color: #888780; font-style: italic; }
+  .week-divider {
+    background: #ECF0F1;
+    color: #2C3E50;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+  }
+  .requirements {
+    background: #E6F1FB;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 20px;
+  }
+  .requirements h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0C447C;
+    margin-bottom: 10px;
+  }
+  .requirements ul {
+    margin-left: 20px;
+    color: #185FA5;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .stages-table { margin-top: 12px; }
+  .stages-table td { font-size: 13px; }
+  .hours-cell {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    text-align: center;
+  }
+  .person-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .p1 { background: #EEEDFE; color: #3C3489; }
+  .p2 { background: #E1F5EE; color: #085041; }
+  .p3 { background: #FAECE7; color: #712B13; }
+  .p4 { background: #FAEEDA; color: #633806; }
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #ECF0F1;
+    color: #888780;
+    font-size: 12px;
+  }
+  @media (max-width: 700px) {
+    .container { padding: 16px; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 20px; }
+    table { font-size: 12px; }
+    th, td { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Animation Pipeline — June 16 Delivery Schedule</h1>
+    <p class="subtitle">22 characters · 20 working days · Mon–Sat working · All Sundays off</p>
+
+    <div class="summary-grid">
+      <div class="metric">
+        <div class="metric-lbl">Characters</div>
+        <div class="metric-val">22</div>
+      </div>
+      <div class="metric">
+        <div class="metric-lbl">Working Days</div>
+        <div class="metric-val">20</div>
+      </div>
+      <div class="metric">
+        <div class="metric-lbl">Per Character</div>
+        <div class="metric-val">16 hrs</div>
+      </div>
+      <div class="metric highlight">
+        <div class="metric-lbl">Deadline</div>
+        <div class="metric-val">Tue 16 Jun 2026</div>
+      </div>
+    </div>
+
+    <div class="alert">
+      <strong>✓ Comfortable pace:</strong> 20 working days for 22 characters means ~1 character per day. Only 2 days need to deliver 2 characters. All Sundays are off as requested.
+    </div>
+
+    <h2>Hours Breakdown per Character</h2>
+    <table class="stages-table">
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>Activity</th>
+          <th>Owner</th>
+          <th>Hours</th>
+          <th>When</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Stage 1</strong></td>
+          <td>Storyboard creation</td>
+          <td><span class="person-pill p1">Person 1</span></td>
+          <td class="hours-cell">4 hrs</td>
+          <td style="color:#5F5E5A; font-size:12px;">Day 1 morning</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 2</strong></td>
+          <td>AI scene prompt + generation</td>
+          <td><span class="person-pill p2">Person 2</span></td>
+          <td class="hours-cell">4 hrs</td>
+          <td style="color:#5F5E5A; font-size:12px;">Day 1 afternoon</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 3</strong></td>
+          <td>AI video generation + retakes</td>
+          <td><span class="person-pill p3">Person 3</span></td>
+          <td class="hours-cell">4 hrs</td>
+          <td style="color:#5F5E5A; font-size:12px;">Day 2 morning</td>
+        </tr>
+        <tr>
+          <td><strong>Stage 4</strong></td>
+          <td>Final video edit + delivery</td>
+          <td><span class="person-pill p4">Person 4</span></td>
+          <td class="hours-cell">3 hrs</td>
+          <td style="color:#5F5E5A; font-size:12px;">Day 2 afternoon</td>
+        </tr>
+        <tr>
+          <td><strong>Buffer</strong></td>
+          <td>Review, fixes, iterations</td>
+          <td style="color:#5F5E5A;">All</td>
+          <td class="hours-cell">1 hr</td>
+          <td style="color:#5F5E5A; font-size:12px;">Throughout</td>
+        </tr>
+        <tr style="background:#ECF0F1;">
+          <td colspan="3"><strong>TOTAL PER CHARACTER</strong></td>
+          <td class="hours-cell"><strong>16 hrs</strong></td>
+          <td><strong>2 working days</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Day-by-Day Delivery Schedule</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px">#</th>
+          <th style="width:140px">Date</th>
+          <th>Character(s) Delivered</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="week-divider"><td colspan="4">WEEK 1 · May 25 – 30</td></tr>
+        <tr class="row-progress"><td>1</td><td><span class="day-pill">Mon 25 May</span></td><td><span class="char-name">AARATHI</span> <span class="status-badge b-progress">In progress 70%</span></td><td>Finish Aarathi (30% left)</td></tr>
+        <tr class="row-rework"><td>2</td><td><span class="day-pill">Tue 26 May</span></td><td><span class="char-name">RADHIKA SATYA</span> <span class="status-badge b-rework">Rework 40%</span></td><td>Rework completion</td></tr>
+        <tr><td>3</td><td><span class="day-pill">Wed 27 May</span></td><td><span class="char-name">BALAJI SREENIVASAN</span> <span class="status-badge b-new">New</span></td><td>First new delivery</td></tr>
+        <tr><td>4</td><td><span class="day-pill">Thu 28 May</span></td><td><span class="char-name">MAGESH</span></td><td></td></tr>
+        <tr><td>5</td><td><span class="day-pill">Fri 29 May</span></td><td><span class="char-name">REVATHI</span></td><td></td></tr>
+        <tr><td>6</td><td><span class="day-pill">Sat 30 May</span></td><td><span class="char-name">DIVYA SIDDHARTH</span></td><td></td></tr>
+        <tr class="row-sunday"><td>—</td><td><span class="day-pill">Sun 31 May</span></td><td>— OFF —</td><td>Sunday off</td></tr>
+
+        <tr class="week-divider"><td colspan="4">WEEK 2 · June 1 – 6</td></tr>
+        <tr><td>7</td><td><span class="day-pill">Mon 1 Jun</span></td><td><span class="char-name">VENKATESH S</span></td><td>Working week</td></tr>
+        <tr><td>8</td><td><span class="day-pill">Tue 2 Jun</span></td><td><span class="char-name">VENUGOPALA RAO</span></td><td></td></tr>
+        <tr><td>9</td><td><span class="day-pill">Wed 3 Jun</span></td><td><span class="char-name">NK RAJENDIRAN</span></td><td></td></tr>
+        <tr><td>10</td><td><span class="day-pill">Thu 4 Jun</span></td><td><span class="char-name">UMA MAHESWARI</span></td><td></td></tr>
+        <tr class="row-double"><td>11–12</td><td><span class="day-pill">Fri 5 Jun</span></td><td><span class="char-name">RM NARAYANAN</span> + <span class="char-name">SURESH K</span></td><td><strong>Double delivery day</strong></td></tr>
+        <tr><td>13</td><td><span class="day-pill">Sat 6 Jun</span></td><td><span class="char-name">RAJESH JAYARAMAN</span></td><td></td></tr>
+        <tr class="row-sunday"><td>—</td><td><span class="day-pill">Sun 7 Jun</span></td><td>— OFF —</td><td>Sunday off</td></tr>
+
+        <tr class="week-divider"><td colspan="4">WEEK 3 · June 8 – 13</td></tr>
+        <tr><td>14</td><td><span class="day-pill">Mon 8 Jun</span></td><td><span class="char-name">POONAM</span></td><td></td></tr>
+        <tr><td>15</td><td><span class="day-pill">Tue 9 Jun</span></td><td><span class="char-name">RAJESH SUNDRANI</span></td><td></td></tr>
+        <tr><td>16</td><td><span class="day-pill">Wed 10 Jun</span></td><td><span class="char-name">RAGHURAM C S</span></td><td></td></tr>
+        <tr><td>17</td><td><span class="day-pill">Thu 11 Jun</span></td><td><span class="char-name">ARCHANA RAMANAKUMAR</span></td><td></td></tr>
+        <tr class="row-double"><td>18–19</td><td><span class="day-pill">Fri 12 Jun</span></td><td><span class="char-name">SUJITHA ARVIND</span> + <span class="char-name">SUJATHA</span></td><td><strong>Double delivery day</strong></td></tr>
+        <tr><td>20</td><td><span class="day-pill">Sat 13 Jun</span></td><td><span class="char-name">MUTHU VALLIAPPAN</span></td><td></td></tr>
+        <tr class="row-sunday"><td>—</td><td><span class="day-pill">Sun 14 Jun</span></td><td>— OFF —</td><td>Sunday off</td></tr>
+
+        <tr class="week-divider"><td colspan="4">WEEK 4 · June 15 – 16 (Final Push)</td></tr>
+        <tr><td>21</td><td><span class="day-pill">Mon 15 Jun</span></td><td><span class="char-name">SHANTHA KUMAR</span></td><td></td></tr>
+        <tr class="row-deadline"><td>22</td><td><span class="day-pill" style="background:#639922;color:#FFFFFF;">Tue 16 Jun</span></td><td><span class="char-name">ARCHANA RAGHURAM</span> <span class="status-badge b-final">FINAL DELIVERY</span></td><td><strong>🎯 PROJECT COMPLETE</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="requirements">
+      <h3>Critical requirements to hit June 16</h3>
+      <ul>
+        <li>Work the June 1–6 week (no off-week this round)</li>
+        <li>All Sundays off (May 31, Jun 7, Jun 14)</li>
+        <li>Only 2 double-delivery days: Fri 5 Jun and Fri 12 Jun</li>
+        <li>Assembly-line pipeline — Person 1 must stay 1 character ahead</li>
+        <li>Pace is sustainable: roughly 1 character per day</li>
+        <li>Daily 15-min standup to unblock and check status</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      Last updated: 25 May 2026 · Team: 4 people · Pipeline: Storyboard → AI Scene → AI Video → Final Edit
+    </div>
+  </div>
+</body>
+</html>
